@@ -7,4 +7,4 @@ tar -zxf node-v${version}.tar.gz
 rm -rf node-v${version}/deps/openssl
 tar -zcf node-v${version}-stripped.tar.gz node-v${version}
 
-fedpkg new-sources node-v${version}-stripped.tar.gz
+rhpkg new-sources node-v${version}-stripped.tar.gz
