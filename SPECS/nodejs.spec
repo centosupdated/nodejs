@@ -24,7 +24,7 @@
 %global nodejs_patch 0
 %global nodejs_abi %{nodejs_major}.%{nodejs_minor}
 %global nodejs_version %{nodejs_major}.%{nodejs_minor}.%{nodejs_patch}
-%global nodejs_release 1
+%global nodejs_release 2
 
 # == Bundled Dependency Versions ==
 # v8 - from deps/v8/include/v8-version.h
@@ -123,6 +123,8 @@ Patch1: 0001-Disable-running-gyp-on-shared-deps.patch
 # Suppress the message from npm to run `npm -g update npm`
 # This does bad things on an RPM-managed npm.
 Patch2: 0002-Suppress-NPM-message-to-run-global-update.patch
+
+Patch4: 0004-ICU-20958-Prevent-SEGV_MAPERR-in-append.patch
 
 BuildRequires: python2-devel
 BuildRequires: python3-devel
@@ -280,6 +282,8 @@ The API documentation for the Node.js JavaScript runtime.
 rm -rf deps/zlib
 
 %patch2 -p1
+
+%patch4 -p1
 
 # Replace any instances of unversioned python' with python2
 pathfix.py -i %{__python2} -pn $(find -type f)
@@ -509,6 +513,9 @@ end
 
 
 %changelog
+* Wed Mar 18 2020 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:10.19.0-2
+- Resolves: RHBZ#1811498
+
 * Mon Feb 10 2020 Jan Staněk <jstanek@redhat.com> - 1:10.19.0-1
 - Rebase to 10.19.0 to fix CVE-2019-15604 to CVE-2019-15606
 
