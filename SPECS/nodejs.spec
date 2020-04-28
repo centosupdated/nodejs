@@ -747,7 +747,7 @@ end
 - Fix CVE-2020-10531
 
 * Thu Feb 20 2020 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:12.16.1-1
-- Resolves: RHBZ#1800393, RHBZ#1800394, RHBZ#1800380
+- Resolves: RHBZ#1800395, RHBZ#1800396, RHBZ#1800381
 - Rebase to 12.16.1
 
 * Wed Jan 15 2020 Jan Staněk <jstanek@redhat.com> - 1:12.14.1-1
