@@ -514,13 +514,16 @@ end
 
 %changelog
 * Wed Mar 18 2020 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:10.19.0-2
-- Resolves: RHBZ#1811498
+- Resolves: RHBZ#1811499
 
 * Mon Feb 10 2020 Jan Staněk <jstanek@redhat.com> - 1:10.19.0-1
 - Rebase to 10.19.0 to fix CVE-2019-15604 to CVE-2019-15606
 
 * Tue Sep 10 2019 Jan Staněk <jstanek@redhat.com> - 1:10.16.3-1
 - Rebase to 10.16.3 to fix CVE-2019-9511 to CVE-2019-9518
+
+* Thu Mar 14 2019 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:10.14.1-2
+- move nodejs-packaging BR out of conditional
 
 * Tue Dec 11 2018 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:10.14.1-1
 - Resolves: RHBZ#1644207
