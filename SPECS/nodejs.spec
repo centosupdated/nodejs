@@ -1,6 +1,10 @@
 %global with_debug 0
 %global with_libs 0
 
+# set to 1 for RHEL >= 8.3
+# RHBZ#1856776 - brotli needed for nodejs-devel is not available
+%bcond_with shared_brotli
+
 # PowerPC, s390x and aarch64 segfault during Debug builds
 # https://github.com/nodejs/node/issues/20642
 %ifarch %{power64} s390x aarch64
@@ -14,7 +18,7 @@
 # This is used by both the nodejs package and the npm subpackage thar
 # has a separate version - the name is special so that rpmdev-bumpspec
 # will bump this rather than adding .1 to the end.
-%global baserelease 1
+%global baserelease 2
 
 %{?!_pkgdocdir:%global _pkgdocdir %{_docdir}/%{name}-%{version}}
 
@@ -26,7 +30,7 @@
 %global nodejs_epoch 1
 %global nodejs_major 12
 %global nodejs_minor 18
-%global nodejs_patch 2
+%global nodejs_patch 4
 %global nodejs_abi %{nodejs_major}.%{nodejs_minor}
 %if %{?with_libs} == 1
 # nodejs_soversion - from NODE_MODULE_VERSION in src/node_version.h
@@ -65,8 +69,8 @@
 
 # llhttp - from deps/llhttp/include/llhttp.h
 %global llhttp_major 2
-%global llhttp_minor 0
-%global llhttp_patch 4
+%global llhttp_minor 1
+%global llhttp_patch 2
 %global llhttp_version %{llhttp_major}.%{llhttp_minor}.%{llhttp_patch}
 
 # libuv - from deps/uv/include/uv/version.h
@@ -102,7 +106,7 @@
 %global npm_epoch 1
 %global npm_major 6
 %global npm_minor 14
-%global npm_patch 5
+%global npm_patch 6
 %global npm_version %{npm_major}.%{npm_minor}.%{npm_patch}
 
 # uvwasi - from deps/uvwasi/include/uvwasi.h
@@ -116,6 +120,12 @@
 %global histogram_minor 9
 %global histogram_patch 7
 %global histogram_version %{histogram_major}.%{histogram_minor}.%{histogram_patch}
+
+# brotli - from deps/brotli/c/common/version.h
+%global brotli_major 1
+%global brotli_minor 0
+%global brotli_patch 7
+%global brotli_version %{brotli_major}.%{brotli_minor}.%{brotli_patch}
 
 # In order to avoid needing to keep incrementing the release version for the
 # main package forever, we will just construct one for npm that is guaranteed
@@ -157,10 +167,12 @@ Patch1: 0001-Disable-running-gyp-on-shared-deps.patch
 Patch2: 0002-Install-both-binaries-and-use-libdir.patch
 %endif
 
+# Fix for CVE-2020-8116
+Patch3: 0003-dot-prop-patch-4.2.0-with-fixes-for-CVE-2020-8116.patch
+
 BuildRequires: python2-devel
 BuildRequires: python3-devel
 BuildRequires: zlib-devel
-BuildRequires: brotli-devel
 BuildRequires: gcc >= 6.3.0
 BuildRequires: gcc-c++ >= 6.3.0
 # needed to generate bundled provides for npm dependencies
@@ -180,12 +192,18 @@ BuildRequires: libuv-devel >= 1:%{libuv_version}
 Requires: libuv >= 1:%{libuv_version}
 BuildRequires: libnghttp2-devel >= %{nghttp2_version}
 Requires: libnghttp2 >= %{nghttp2_version}
+%endif
 
 # Temporarily bundle http-parser and llhttp because the latter
 # isn't packaged yet and they are controlled by the same
 # configure flag.
 Provides: bundled(http-parser) = %{http_parser_version}
 Provides: bundled(llhttp) = %{llhttp_version}
+
+%if %{with shared_brotli}
+BuildRequires: brotli-devel
+%else
+Provides: bundled(brotli) = %{brotli_version}
 %endif
 
 BuildRequires: openssl-devel
@@ -272,7 +290,9 @@ Group: Development/Languages
 Requires: %{name}%{?_isa} = %{epoch}:%{nodejs_version}-%{nodejs_release}%{?dist}
 Requires: openssl-devel%{?_isa}
 Requires: zlib-devel%{?_isa}
+%if %{with shared_brotli}
 Requires: brotli-devel%{?_isa}
+%endif
 Requires: nodejs-packaging
 
 %if %{with bootstrap}
@@ -373,7 +393,9 @@ The API documentation for the Node.js JavaScript runtime.
 
 # remove bundled dependencies that we aren't building
 rm -rf deps/zlib
+%if %{with shared_brotli}
 rm -rf deps/brotli
+%endif
 
 # Replace any instances of unversioned python' with python2
 pathfix.py -i %{__python2} -pn $(find -type f ! -name "*.js")
@@ -417,11 +439,40 @@ export CXXFLAGS="$(echo ${CXXFLAGS} | tr '\n\\' '  ')"
 
 export LDFLAGS="%{build_ldflags}"
 
-%if %{?with_libs} == 1
+# we're not building with libs in RHEL, so let's comment this out
+# for the sake of readability
+#%if %{?with_libs} == 1
+#%if %{with bootstrap}
+#./configure --prefix=%{_prefix} \
+#           --shared \
+#           --libdir=%{_lib} \
+#           --shared-openssl \
+#           --shared-zlib \
+#           --shared-brotli \
+#           --without-dtrace \
+#           --with-intl=small-icu \
+#           --debug-nghttp2 \
+#           --openssl-use-def-ca-store
+#%else
+#./configure --prefix=%{_prefix} \
+#           --shared \
+#           --libdir=%{_lib} \
+#           --shared-openssl \
+#           --shared-zlib \
+#           --shared-brotli \
+#           --shared-libuv \
+#           --shared-nghttp2 \
+#           --with-dtrace \
+#           --with-intl=%{icu_flag} \
+#           --with-icu-default-data-dir=%{icudatadir} \
+#           --debug-nghttp2 \
+#           --openssl-use-def-ca-store
+#%endif
+
+%if %{with shared_brotli}
+
 %if %{with bootstrap}
 ./configure --prefix=%{_prefix} \
-           --shared \
-           --libdir=%{_lib} \
            --shared-openssl \
            --shared-zlib \
            --shared-brotli \
@@ -431,8 +482,6 @@ export LDFLAGS="%{build_ldflags}"
            --openssl-use-def-ca-store
 %else
 ./configure --prefix=%{_prefix} \
-           --shared \
-           --libdir=%{_lib} \
            --shared-openssl \
            --shared-zlib \
            --shared-brotli \
@@ -443,13 +492,14 @@ export LDFLAGS="%{build_ldflags}"
            --with-icu-default-data-dir=%{icudatadir} \
            --debug-nghttp2 \
            --openssl-use-def-ca-store
-%endif
-%else
+%endif # if bootstrap
+
+%else # if shared_brotli == 0
+
 %if %{with bootstrap}
 ./configure --prefix=%{_prefix} \
            --shared-openssl \
            --shared-zlib \
-           --shared-brotli \
            --without-dtrace \
            --with-intl=small-icu \
            --debug-nghttp2 \
@@ -458,7 +508,6 @@ export LDFLAGS="%{build_ldflags}"
 ./configure --prefix=%{_prefix} \
            --shared-openssl \
            --shared-zlib \
-           --shared-brotli \
            --shared-libuv \
            --shared-nghttp2 \
            --with-dtrace \
@@ -466,7 +515,8 @@ export LDFLAGS="%{build_ldflags}"
            --with-icu-default-data-dir=%{icudatadir} \
            --debug-nghttp2 \
            --openssl-use-def-ca-store
-%endif
+%endif # if bootstrap
+
 %endif
 
 %if %{?with_debug} == 1
@@ -817,6 +867,13 @@ end
 
 
 %changelog
+* Mon Oct 05 2020 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:12.18.4-2
+- Resolves: RHBZ#1883966 - nodejs-devel not installable due to missing brotli
+- Some spec fixes
+
+* Tue Sep 22 2020 Jan Staněk <jstanek@redhat.com> - 12.18.4-1
+- Rebase to 12.18.4
+
 * Tue Jun 30 2020 Jan Staněk <jstanek@redhat.com> - 12.18.2-1
 - Rebase to 12.18.2
 
