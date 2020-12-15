@@ -18,7 +18,7 @@
 # This is used by both the nodejs package and the npm subpackage thar
 # has a separate version - the name is special so that rpmdev-bumpspec
 # will bump this rather than adding .1 to the end.
-%global baserelease 2
+%global baserelease 1
 
 %{?!_pkgdocdir:%global _pkgdocdir %{_docdir}/%{name}-%{version}}
 
@@ -29,8 +29,8 @@
 # than a Fedora release lifecycle.
 %global nodejs_epoch 1
 %global nodejs_major 12
-%global nodejs_minor 18
-%global nodejs_patch 4
+%global nodejs_minor 19
+%global nodejs_patch 1
 %global nodejs_abi %{nodejs_major}.%{nodejs_minor}
 %if %{?with_libs} == 1
 # nodejs_soversion - from NODE_MODULE_VERSION in src/node_version.h
@@ -75,7 +75,7 @@
 
 # libuv - from deps/uv/include/uv/version.h
 %global libuv_major 1
-%global libuv_minor 38
+%global libuv_minor 39
 %global libuv_patch 0
 %global libuv_version %{libuv_major}.%{libuv_minor}.%{libuv_patch}
 
@@ -106,13 +106,13 @@
 %global npm_epoch 1
 %global npm_major 6
 %global npm_minor 14
-%global npm_patch 6
+%global npm_patch 8
 %global npm_version %{npm_major}.%{npm_minor}.%{npm_patch}
 
 # uvwasi - from deps/uvwasi/include/uvwasi.h
 %global uvwasi_major 0
 %global uvwasi_minor 0
-%global uvwasi_patch 9
+%global uvwasi_patch 10
 %global uvwasi_version %{uvwasi_major}.%{uvwasi_minor}.%{uvwasi_patch}
 
 # histogram_c - assumed from timestamps
@@ -124,7 +124,7 @@
 # brotli - from deps/brotli/c/common/version.h
 %global brotli_major 1
 %global brotli_minor 0
-%global brotli_patch 7
+%global brotli_patch 9
 %global brotli_version %{brotli_major}.%{brotli_minor}.%{brotli_patch}
 
 # In order to avoid needing to keep incrementing the release version for the
@@ -167,8 +167,9 @@ Patch1: 0001-Disable-running-gyp-on-shared-deps.patch
 Patch2: 0002-Install-both-binaries-and-use-libdir.patch
 %endif
 
-# Fix for CVE-2020-8116
-Patch3: 0003-dot-prop-patch-4.2.0-with-fixes-for-CVE-2020-8116.patch
+# Fixes for CVEs
+Patch4: 0004-CVE-2020-15366-nodejs-ajv-ignore-proto-properties.patch
+Patch5: 0005-CVE-2020-7774-nodejs-y18n-prototype-pollution-vulnerability.patch
 
 BuildRequires: python2-devel
 BuildRequires: python3-devel
@@ -492,9 +493,9 @@ export LDFLAGS="%{build_ldflags}"
            --with-icu-default-data-dir=%{icudatadir} \
            --debug-nghttp2 \
            --openssl-use-def-ca-store
-%endif # if bootstrap
+%endif
 
-%else # if shared_brotli == 0
+%else
 
 %if %{with bootstrap}
 ./configure --prefix=%{_prefix} \
@@ -515,7 +516,7 @@ export LDFLAGS="%{build_ldflags}"
            --with-icu-default-data-dir=%{icudatadir} \
            --debug-nghttp2 \
            --openssl-use-def-ca-store
-%endif # if bootstrap
+%endif
 
 %endif
 
@@ -867,8 +868,12 @@ end
 
 
 %changelog
+* Tue Nov 24 2020 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:12.19.1-1
+- Resolves: RHBZ#1901044, #1901045, #1901046, #1901047
+- c-ares, ajv and y18n CVEs and yarn installability issues
+
 * Mon Oct 05 2020 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:12.18.4-2
-- Resolves: RHBZ#1883966 - nodejs-devel not installable due to missing brotli
+- Fix RHBZ#1856776 - nodejs-devel not installable due to missing brotli
 - Some spec fixes
 
 * Tue Sep 22 2020 Jan Staněk <jstanek@redhat.com> - 12.18.4-1
@@ -881,11 +886,11 @@ end
 - Rebase
 - Spec clean up
 - Provide i18n package, bundle icu
-- Resolves: RHBZ#1845310, RHBZ#1845691
+- Resolves: RHBZ#1845311, RHBZ#1845692
 
 * Thu Jun 18 2020 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:12.18.0-1
 - Security update to 12.18.0
-- Resolves: RHBZ#1845310, RHBZ#1845691
+- Resolves: RHBZ#1845311, RHBZ#1845692
 
 * Tue Mar 17 2020 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:12.16.1-2
 - Fix CVE-2020-10531
