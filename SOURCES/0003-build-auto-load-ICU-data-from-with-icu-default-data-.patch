@@ -1,8 +1,7 @@
-From 9ca4d4aeccf50e6c036e5536ef070a09c1776817 Mon Sep 17 00:00:00 2001
+From 0028cc74dac4dd24b8599ade85cb49fdafa9f559 Mon Sep 17 00:00:00 2001
 From: Stephen Gallagher <sgallagh@redhat.com>
 Date: Fri, 6 Dec 2019 16:40:25 -0500
-Subject: [PATCH 3/3] build: auto-load ICU data from
- --with-icu-default-data-dir
+Subject: [PATCH] build: auto-load ICU data from --with-icu-default-data-dir
 
 When compiled with `--with-intl=small` and
 `--with-icu-default-data-dir=PATH`, Node.js will use PATH as a
@@ -28,6 +27,7 @@ the associated storage costs).
 Refs: https://github.com/nodejs/node/issues/3460
 
 Signed-off-by: Stephen Gallagher <sgallagh@redhat.com>
+Signed-off-by: rpm-build <rpm-build>
 ---
  configure.py |  9 +++++++++
  node.gypi    |  7 +++++++
@@ -35,13 +35,13 @@ Signed-off-by: Stephen Gallagher <sgallagh@redhat.com>
  3 files changed, 36 insertions(+)
 
 diff --git a/configure.py b/configure.py
-index 48389fbdcb57cbf8d9c11d4921c65f34a1937cc7..063e8748b954a7fed4fe084399e61371c061edab 100755
+index 89f7bf5..d611a88 100755
 --- a/configure.py
 +++ b/configure.py
 @@ -433,6 +433,14 @@ intl_optgroup.add_option('--with-icu-source',
          'the icu4c source archive. '
          'v%d.x or later recommended.' % icu_versions['minimum_icu'])
-
+ 
 +intl_optgroup.add_option('--with-icu-default-data-dir',
 +    action='store',
 +    dest='with_icu_default_data_dir',
@@ -53,7 +53,7 @@ index 48389fbdcb57cbf8d9c11d4921c65f34a1937cc7..063e8748b954a7fed4fe084399e61371
  parser.add_option('--with-ltcg',
      action='store_true',
      dest='with_ltcg',
-@@ -1360,6 +1368,7 @@ def configure_intl(o):
+@@ -1359,6 +1367,7 @@ def configure_intl(o):
      locs.add('root')  # must have root
      o['variables']['icu_locales'] = string.join(locs,',')
      # We will check a bit later if we can use the canned deps/icu-small
@@ -62,7 +62,7 @@ index 48389fbdcb57cbf8d9c11d4921c65f34a1937cc7..063e8748b954a7fed4fe084399e61371
      # full ICU
      o['variables']['v8_enable_i18n_support'] = 1
 diff --git a/node.gypi b/node.gypi
-index 466a1746811cfac1a8ce4ef604ef1152c6229ff1..65b97d6466a14f4343a948a5fc36f8a2580badfb 100644
+index 466a174..65b97d6 100644
 --- a/node.gypi
 +++ b/node.gypi
 @@ -113,6 +113,13 @@
@@ -80,16 +80,16 @@ index 466a1746811cfac1a8ce4ef604ef1152c6229ff1..65b97d6466a14f4343a948a5fc36f8a2
      }],
      [ 'node_use_bundled_v8=="true" and \
 diff --git a/src/node.cc b/src/node.cc
-index 7c0118758dfd9449283b900209b2ba8df7ddd129..c9840e3e367ca47176a17a7940a1e08eb1f56f78 100644
+index 7c01187..c9840e3 100644
 --- a/src/node.cc
 +++ b/src/node.cc
 @@ -92,6 +92,7 @@
-
+ 
  #if defined(NODE_HAVE_I18N_SUPPORT)
  #include <unicode/uvernum.h>
 +#include <unicode/utypes.h>
  #endif
-
+ 
  #if defined(LEAK_SANITIZER)
 @@ -2643,6 +2644,25 @@ void Init(std::vector<std::string>* argv,
    // If the parameter isn't given, use the env variable.
@@ -117,6 +117,6 @@ index 7c0118758dfd9449283b900209b2ba8df7ddd129..c9840e3e367ca47176a17a7940a1e08e
    // Initialize ICU.
    // If icu_data_dir is empty here, it will load the 'minimal' data.
    if (!i18n::InitializeICUDirectory(per_process_opts->icu_data_dir)) {
---
-2.24.1
+-- 
+2.26.2
 
