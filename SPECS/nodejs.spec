@@ -15,7 +15,7 @@
 # This is used by both the nodejs package and the npm subpackage thar
 # has a separate version - the name is special so that rpmdev-bumpspec
 # will bump this rather than adding .1 to the end.
-%global baserelease 2
+%global baserelease 1
 
 %{?!_pkgdocdir:%global _pkgdocdir %{_docdir}/%{name}-%{version}}
 
@@ -27,7 +27,7 @@
 %global nodejs_epoch 1
 %global nodejs_major 14
 %global nodejs_minor 17
-%global nodejs_patch 3
+%global nodejs_patch 5
 %global nodejs_abi %{nodejs_major}.%{nodejs_minor}
 %if %{?with_libs} == 1
 # nodejs_soversion - from NODE_MODULE_VERSION in src/node_version.h
@@ -55,7 +55,7 @@
 # https://github.com/nodejs/node/pull/9332
 %global c_ares_major 1
 %global c_ares_minor 17
-%global c_ares_patch 1
+%global c_ares_patch 2
 %global c_ares_version %{c_ares_major}.%{c_ares_minor}.%{c_ares_patch}
 
 # llhttp - from deps/llhttp/include/llhttp.h
@@ -110,7 +110,7 @@
 %global npm_epoch 1
 %global npm_major 6
 %global npm_minor 14
-%global npm_patch 13
+%global npm_patch 14
 %global npm_version %{npm_major}.%{npm_minor}.%{npm_patch}
 
 # uvwasi - from deps/uvwasi/include/uvwasi.h
@@ -165,8 +165,11 @@ Patch1: 0001-Disable-running-gyp-on-shared-deps.patch
 Patch2: 0002-Install-both-binaries-and-use-libdir.patch
 %endif
 
-# RHBZ#1915296 - yarn install crashes with nodejs:14 on aarch64 
-# Patch3: 0003-yarn-not-installable-on-aarch64.patch
+# Make FIPS always available
+# https://github.com/nodejs/node/issues/34903
+Patch3: 0004-always-available-fips-options.patch
+
+Patch4: 0005-CVE-2021-23343-nodejs-path-parse.patch
 
 BuildRequires: make
 BuildRequires: python3-devel
@@ -825,6 +828,19 @@ end
 
 
 %changelog
+* Tue Aug 17 2021 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:14.17.5-1
+- Resolves CVE-2021-22930, CVE-2021-22931, CVE-2021-22939, CVE-2021-22940,
+- CVE-2021-23343, CVE-2021-32803, CVE-2021-32804, CVE-2021-3672
+- Resolves RHBZ#1847529 (make FIPS always available)
+- Resolves: RHBZ#1988599, RHBZ#1994000, RHBZ#1993998, RHBZ#1993095
+- Resolves: RHBZ#1994028, RHBZ#1994402, RHBZ#1994406, RHBZ#1994398
+- Resolves: RHBZ#1993924 (make FIPS always available)
+
+* Mon Aug 09 2021 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:14.17.3-3
+- Resolves: RHBZ#1991584, RHBZ#1991578
+- Resolves CVE-2021-23362 CVE-2021-27290
+- Bump for missing mentions of CVEs
+
 * Thu Jul 08 2021 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:14.17.3-2
 - Resolves: RHBZ#1980032, RHBZ#1978203
 - Resolves RHBZ#1842826
