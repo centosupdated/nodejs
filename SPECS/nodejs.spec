@@ -42,7 +42,7 @@
 %global nodejs_epoch 1
 %global nodejs_major 14
 %global nodejs_minor 20
-%global nodejs_patch 0
+%global nodejs_patch 1
 %global nodejs_abi %{nodejs_major}.%{nodejs_minor}
 %global nodejs_version %{nodejs_major}.%{nodejs_minor}.%{nodejs_patch}
 %global nodejs_release %{baserelease}
@@ -72,7 +72,7 @@
 # llhttp - from deps/llhttp/include/llhttp.h
 %global llhttp_major 2
 %global llhttp_minor 1
-%global llhttp_patch 5
+%global llhttp_patch 6
 %global llhttp_version %{llhttp_major}.%{llhttp_minor}.%{llhttp_patch}
 
 # libuv - from deps/uv/include/uv/version.h
@@ -668,6 +668,15 @@ end
 
 
 %changelog
+* Fri Oct 07 2022 Jan Staněk <jstanek@redhat.com> - 1:14.20.1-2
+- Record issues fixed in the current version
+  Resolves: CVE-2021-44531 CVE-2021-44532 CVE-2021-44533 CVE-2022-21824
+  Resolves: CVE-2022-0235
+
+* Thu Sep 29 2022 Jan Staněk <jstanek@redhat.com> - 1:14.20.1-1
+- Rebase to version 14.20.1
+  Resolves: CVE-2022-35256
+
 * Tue Aug 02 2022 Zuzana Svetlikova <zsvetlik@redhat.com - 1:14.20.0-2
 - Replace with_* macros with RPM confitionals
 - Unify configure calls into single command
