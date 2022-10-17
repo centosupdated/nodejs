@@ -1,8 +1,19 @@
+From e2ff0fc92ddbaa5535d684e353c55cefe99eb081 Mon Sep 17 00:00:00 2001
+From: rpm-build <rpm-build>
+Date: Tue, 27 Sep 2022 13:48:12 +0200
+Subject: [PATCH] Install both binaries and use libdir
+
+Signed-off-by: rpm-build <rpm-build>
+---
+ configure.py     | 7 +++++++
+ tools/install.py | 8 +++++---
+ 2 files changed, 12 insertions(+), 3 deletions(-)
+
 diff --git a/configure.py b/configure.py
-index 895a0869cb..791c3e4a62 100755
+index 1a7023d..b16db0c 100755
 --- a/configure.py
 +++ b/configure.py
-@@ -722,6 +722,12 @@ parser.add_argument('--shared',
+@@ -739,6 +739,12 @@ parser.add_argument('--shared',
      help='compile shared library for embedding node in another project. ' +
           '(This mode is not officially supported for regular applications)')
  
@@ -15,7 +26,7 @@ index 895a0869cb..791c3e4a62 100755
  parser.add_argument('--without-v8-platform',
      action='store_true',
      dest='without_v8_platform',
-@@ -1293,6 +1299,7 @@ def configure_node(o):
+@@ -1368,6 +1374,7 @@ def configure_node(o):
    o['variables']['node_no_browser_globals'] = b(options.no_browser_globals)
  
    o['variables']['node_shared'] = b(options.shared)
@@ -24,38 +35,38 @@ index 895a0869cb..791c3e4a62 100755
  
    if options.dest_os == 'android':
 diff --git a/tools/install.py b/tools/install.py
-index 045d406d84..b3ef454199 100755
+index a6d1f8b..e3ef9d7 100755
 --- a/tools/install.py
 +++ b/tools/install.py
-@@ -121,22 +121,19 @@ def subdir_files(path, dest, action):
- 
- def files(action):
+@@ -144,6 +144,7 @@ def files(action):
    is_windows = sys.platform == 'win32'
--  output_file = 'node'
+   output_file = 'node'
    output_prefix = 'out/Release/'
 +  output_libprefix = output_prefix
  
--  if 'false' == variables.get('node_shared'):
--    if is_windows:
--      output_file += '.exe'
-+  if is_windows:
-+    output_bin = 'node.exe'
-+    output_lib = 'node.dll'
-   else:
--    if is_windows:
--      output_file += '.dll'
--    else:
--      output_file = 'lib' + output_file + '.' + variables.get('shlib_suffix')
-+    output_bin = 'node'
-+    output_lib = 'libnode.' + variables.get('shlib_suffix')
+   if is_windows:
+     output_file += '.exe'
+@@ -151,8 +152,8 @@ def files(action):
  
--  if 'false' == variables.get('node_shared'):
--    action([output_prefix + output_file], 'bin/' + output_file)
--  else:
--    action([output_prefix + output_file], 'lib/' + output_file)
-+  action([output_prefix + output_bin], 'bin/' + output_bin)
-+  if 'true' == variables.get('node_shared'):
-+    action([output_libprefix + output_lib], variables.get('libdir') + '/' + output_lib)
- 
+   if 'true' == variables.get('node_shared'):
+     if is_windows:
+-      action([output_prefix + 'libnode.dll'], 'bin/libnode.dll')
+-      action([output_prefix + 'libnode.lib'], 'lib/libnode.lib')
++      action([output_libprefix + 'libnode.dll'], 'bin/libnode.dll')
++      action([output_libprefix + 'libnode.lib'], 'lib/libnode.lib')
+     elif sys.platform == 'zos':
+       # GYP will output to lib.target; see _InstallableTargetInstallPath
+       # function in tools/gyp/pylib/gyp/generator/make.py
+@@ -176,7 +177,8 @@ def files(action):
+       try_symlink(so_name, link_path)
+     else:
+       output_lib = 'libnode.' + variables.get('shlib_suffix')
+-      action([output_prefix + output_lib], 'lib/' + output_lib)
++      action([output_libprefix + output_lib], variables.get('libdir') + '/' + output_lib)
++
    if 'true' == variables.get('node_use_dtrace'):
      action(['out/Release/node.d'], 'lib/dtrace/node.d')
+ 
+-- 
+2.37.3
+
