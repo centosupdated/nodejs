@@ -1,4 +1,4 @@
-From e12dad58e7c749d65d51e2dd49dece4102ddfa18 Mon Sep 17 00:00:00 2001
+From 8fc20d21cd7861ecc4f034ae82234a05227c2c12 Mon Sep 17 00:00:00 2001
 From: rpm-build <rpm-build>
 Date: Thu, 9 Dec 2021 15:48:46 +0100
 Subject: [PATCH] deps(ansi-regex): fix potential ReDoS
@@ -41,6 +41,5 @@ index c254480..9e37ec3 100644
  	].join('|');
  
 -- 
-2.36.1
-
+2.38.1
 

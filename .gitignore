@@ -1,2 +1,4 @@
+SOURCES/cjs-module-lexer-1.2.2.tar.gz
 SOURCES/icu4c-70_1-src.tgz
-SOURCES/node-v14.20.1-stripped.tar.gz
+SOURCES/node-v14.21.1-stripped.tar.gz
+SOURCES/wasi-sdk-wasi-sdk-11.tar.gz
