@@ -41,7 +41,7 @@
 # than a Fedora release lifecycle.
 %global nodejs_epoch 1
 %global nodejs_major 14
-%global nodejs_minor 20
+%global nodejs_minor 21
 %global nodejs_patch 1
 %global nodejs_abi %{nodejs_major}.%{nodejs_minor}
 %global nodejs_version %{nodejs_major}.%{nodejs_minor}.%{nodejs_patch}
@@ -168,10 +168,23 @@ Source100: %{name}-tarball.sh
 # nodejs-packaging SRPM.
 Source7: nodejs_native.attr
 
+# These are full sources for dependencies included as WASM blobs in the source of Node itself.
+# Note: These sources would also include pre-compiled WASM blobs… so they are adjusted not to.
+# Recipes for creating these blobs are included in the sources.
+
+# Version: jq '.version' deps/cjs-module-lexer/package.json
+# Original: https://github.com/nodejs/cjs-module-lexer/archive/refs/tags/1.2.2.tar.gz
+# Adjustments: rm -f cjs-module-lexer-1.2.2/lib/lexer.wasm
+Source101: cjs-module-lexer-1.2.2.tar.gz
+# The WASM blob was made using wasi-sdk v11; compiler libraries are linked in.
+# Version source: Makefile
+Source102: https://github.com/WebAssembly/wasi-sdk/archive/wasi-sdk-11/wasi-sdk-wasi-sdk-11.tar.gz
+
 # Disable running gyp on bundled deps we don't use
 Patch1: 0001-Disable-running-gyp-on-shared-deps.patch
-
-Patch4: 0001-deps-ansi-regex-fix-potential-ReDoS.patch
+# Dependency vulnerabilities
+Patch2: 0002-deps-ansi-regex-fix-potential-ReDoS.patch
+Patch3: 0003-deps-qs-parse-ignore-__proto__-keys-CVE-2022-24999.patch
 
 BuildRequires: make
 BuildRequires: python3-devel
@@ -351,6 +364,21 @@ The API documentation for the Node.js JavaScript runtime.
 # remove bundled dependencies that we aren't building
 rm -rf deps/zlib
 rm -rf deps/brotli
+
+# check for correct versions of dependencies we are bundling
+check_wasm_dep() {
+  local -r name="$1" source="$2" packagejson="$3"
+  local -r expected_version="$(jq -r '.version' "${packagejson}")"
+
+  if ls "${source}"|grep -q --fixed-strings "${expected_version}"; then
+    printf '%s version matches\n' "${name}" >&2
+  else
+    printf '%s version MISMATCH: %s !~ %s\n' "${name}" "${expected_version}" "${source}" >&2
+    return 1
+  fi
+}
+
+check_wasm_dep cjs-module-lexer '%{SOURCE101}' deps/cjs-module-lexer/package.json
 
 # Replace any instances of unversioned python' with python3
 %if %{with python3_fixup}
@@ -668,35 +696,35 @@ end
 
 
 %changelog
+* Thu Dec 08 2022 Jan Staněk <jstanek@redhat.com> - 1:14.21.1-2
+- Apply upstream fix for CVE-2022-24999
+  Resolves: CVE-2022-24999
+- Record CVEs fixed by current or previous upstream releases
+  Resolves: CVE-2021-44906
+
+* Wed Nov 16 2022 Jan Staněk <jstanek@redhat.com> - 1:14.21.1-1
+- Rebase to version 14.21.1
+  Resolves: rhbz#2129805 CVE-2022-43548 CVE-2022-3517
+
 * Fri Oct 07 2022 Jan Staněk <jstanek@redhat.com> - 1:14.20.1-2
 - Record issues fixed in the current version
   Resolves: CVE-2021-44531 CVE-2021-44532 CVE-2021-44533 CVE-2022-21824
-  Resolves: CVE-2022-0235
 
 * Thu Sep 29 2022 Jan Staněk <jstanek@redhat.com> - 1:14.20.1-1
 - Rebase to version 14.20.1
   Resolves: CVE-2022-35256
 
-* Tue Aug 02 2022 Zuzana Svetlikova <zsvetlik@redhat.com - 1:14.20.0-2
+* Mon Aug 22 2022 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:14.20.0-1
+- Rebase to latest release
+- Resolves: #2106281, #2108056, #2108061, #2108066, #2108071, #2108139
+- Remove libs patch
+- Build without corepack
+
+* Wed May 25 2022 Jan Staněk <jstanek@redhat.com> - 1:14.18.2-2
 - Replace with_* macros with RPM confitionals
 - Unify configure calls into single command
 - Refactor bootstrap-related parts
 - Decouple dependency bundling from bootstrapping
-- Resolves: RHBZ#2111417
-
-* Mon Jul 25 2022 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:14.20.0-1
-- Rebase to latest version
-- Resolves: RHBZ#2106367
-- CVE fixes for CVE-2022-32212/3/4/5
-- Resolves: #2109576, #2109579, #2109582, #2109585
-
-* Tue Jan 11 2022 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:14.18.2-3
-- Resolves: RHBZ#2029519
-- Add missing BZ to changelog
-
-* Mon Dec 13 2021 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:14.18.2-2
-- Add missing fixes
-- Resolves: RHBZ#2027641, RHBZ#2027634
 
 * Wed Dec 01 2021 Zuzana Svetlikova <zsvetlik@redhat.com> - 1:14.18.2-1
 - Resolves: RHBZ#2026325
