@@ -30,7 +30,7 @@
 # This is used by both the nodejs package and the npm subpackage that
 # has a separate version - the name is special so that rpmdev-bumpspec
 # will bump this rather than adding .1 to the end.
-%global baserelease 2
+%global baserelease 1
 
 %{?!_pkgdocdir:%global _pkgdocdir %{_docdir}/%{name}-%{version}}
 
@@ -42,7 +42,7 @@
 %global nodejs_epoch 1
 %global nodejs_major 14
 %global nodejs_minor 21
-%global nodejs_patch 1
+%global nodejs_patch 3
 %global nodejs_abi %{nodejs_major}.%{nodejs_minor}
 %global nodejs_version %{nodejs_major}.%{nodejs_minor}.%{nodejs_patch}
 %global nodejs_release %{baserelease}
@@ -121,7 +121,7 @@
 %global npm_epoch 1
 %global npm_major 6
 %global npm_minor 14
-%global npm_patch 17
+%global npm_patch 18
 %global npm_version %{npm_major}.%{npm_minor}.%{npm_patch}
 
 # uvwasi - from deps/uvwasi/include/uvwasi.h
@@ -184,7 +184,8 @@ Source102: https://github.com/WebAssembly/wasi-sdk/archive/wasi-sdk-11/wasi-sdk-
 Patch1: 0001-Disable-running-gyp-on-shared-deps.patch
 # Dependency vulnerabilities
 Patch2: 0002-deps-ansi-regex-fix-potential-ReDoS.patch
-Patch3: 0003-deps-qs-parse-ignore-__proto__-keys-CVE-2022-24999.patch
+Patch3: 0003-deps-http-cache-semantics-Don-t-use-regex-to-trim-wh.patch
+Patch4: 0004-deps-cares-Add-str-len-check-in-config_sortlist-to-a.patch
 
 BuildRequires: make
 BuildRequires: python3-devel
@@ -679,7 +680,6 @@ end
 %doc %{_mandir}/man5/shrinkwrap-json.5*
 %doc %{_mandir}/man7/config.7*
 %doc %{_mandir}/man7/developers.7*
-%doc %{_mandir}/man7/disputes.7*
 %doc %{_mandir}/man7/orgs.7*
 %doc %{_mandir}/man7/registry.7*
 %doc %{_mandir}/man7/removal.7*
@@ -696,6 +696,12 @@ end
 
 
 %changelog
+* Mon Mar 06 2023 Jan Staněk <jstanek@redhat.com> - 1:14.21.3-1
+- Rebase to 14.21.3
+  Resolves: rhbz#2153712
+  Resolves: CVE-2022-25881 CVE-2023-23918 CVE-2023-23920 CVE-2022-38900
+  Resolves: CVE-2022-4904
+
 * Thu Dec 08 2022 Jan Staněk <jstanek@redhat.com> - 1:14.21.1-2
 - Apply upstream fix for CVE-2022-24999
   Resolves: CVE-2022-24999
@@ -704,7 +710,7 @@ end
 
 * Wed Nov 16 2022 Jan Staněk <jstanek@redhat.com> - 1:14.21.1-1
 - Rebase to version 14.21.1
-  Resolves: rhbz#2129805 CVE-2022-43548 CVE-2022-3517
+  Resolves: rhbz#2129805 CVE-2022-43548
 
 * Fri Oct 07 2022 Jan Staněk <jstanek@redhat.com> - 1:14.20.1-2
 - Record issues fixed in the current version
